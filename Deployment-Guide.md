@@ -4,11 +4,9 @@
 To begin, you will need: 
 * An Azure subscription where you can create the following kinds of resources:  
     * App Service - hosts PoliceIncidents Bot and Tab logic
-    * App Service Plan - hosts Function Apps and App services
+    * App Service Plan - hosts App services
     * Web App Bot (Bot Channels Registration) - instance of PoliceIncidents Bot registration
     * SQL server, SQL Database - stores application data
-    * Function App - contains PoliceIncidents Bot notifications logic
-    * Storage account - stores internal Function App data 
     * Application Insights - stores bot’s telemetry and log events
 * A MS Teams license
 * An O365 tenant admin account for creating AAD apps and granting admin consent for delegated app permissions.
@@ -53,9 +51,12 @@ Register two Azure AD application in your tenant's directory: one for the bot (`
         * profile
         * offline_access
         * User.Read
+        * User.Read.All
         * People.Read
         * Tasks.ReadWrite
-        * User.Read.All
+        * TeamsActivity.Send
+        * ChannelMessage.Read.All
+        * Files.ReadWrite.All
 
   
     1. Click on **Add Permissions** to commit your changes.
@@ -80,7 +81,7 @@ At this point you should have the following 5 values:
 1. Log in to the Azure Portal for your subscription, and go to the [New Resource Group](https://portal.azure.com/#create/Microsoft.ResourceGroup) page.
 1. Create a new resource group for PoliceIncidents resources.
 1. Copy [Deployment](https://dev.azure.com/engagesq/_git/SLATE%20-%20Police%20Incidents?path=%2FDeployment) folder on the computer where Azure AZ PowerShell module is installed.
-1. Add PoliceIncidents.Bot.zip, PoliceIncidents.Functions.zip and PoliceIncidents.Tab.zip files from latest [build pipeline output](https://dev.azure.com/engagesq/SLATE%20-%20Police%20Incidents/_build?definitionId=210), if they are not in the folder.
+1. Add PoliceIncidents.Bot.zip and PoliceIncidents.Tab.zip files from latest [build pipeline output](https://dev.azure.com/engagesq/SLATE%20-%20Police%20Incidents/_build?definitionId=210), if they are not in the folder.
 1. Open PowerShell console and change current directory to "Deployment" folder:
 `cd "<path to the deployment folder>"`
 1. Open azure-parameters.json file and update all parameters values.
@@ -88,12 +89,13 @@ At this point you should have the following 5 values:
 |Param Name| Description |
 |--|--|
 | baseResourceName | Base name part for solution related resources. "PoliceIncidents" by default |
-| location | Azure location for all resources. By default - parent resource group location. Remove "location" param from "parameters" object to use default value. |
 | botAppId | PoliceIncidentsBOT AAD App ID |
 | botAppSecret | PoliceIncidentsBOT AAD App secret |
 | tabAppId | PoliceIncidents AAD App ID |
 | tabAppSecret | PoliceIncidents AAD App secret|
+| tabManifestAppId | Tab manifest app id. If the value is empty, you can find this value in `manifest-tab.json` file. |
 | tenantId | Id of the tenant |
+| planId | Id of your plan which you will you use for current app in Planner. |
 | dbAdministratorLogin | SQL Server admin login name. Your login name must not contain a SQL Identifier or a typical system name (like admin, administrator, sa, root, dbmanager, loginmanager, etc.) or a built-in database user or role (like dbo, guest, public, etc.). Your login name must not include non-alphanumeric characters. Your login name must not start with numbers or symbols. |
 | dbAdministratorPassword | SQL Server admin password. Your password must be 8-128 characters in length, must contain characters from three of the following categories – English uppercase letters, English lowercase letters, numbers (0-9), and non-alphanumeric characters (!, $, #, %, etc.). Your password cannot contain all or part of the login name. Part of a login name is defined as three or more consecutive alphanumeric characters. |
 
@@ -186,11 +188,18 @@ e.g. api://%appDomain%/12345678-87e3-46a0-b28d-a202db2a7e86.
 
 1. [Upload and publish](https://docs.microsoft.com/en-us/microsoftteams/tenant-apps-catalog-teams) PoliceIncidentsBOT.zip and PoliceIncidentsTAB.zip to your tenant's app catalog so that it is available for everyone in your tenant to install.
 
-## 6. Install Bot app [TBD] 
+## 6. Install Tab app
 1. Go to the "More added apps" on the left side of Teams
-1.  Find "Police Incidents" app in the list. Click on it
-![Screenshot](./.attachments/Screenshot%202021-04-16%20181556-b2f48c32-8ea4-43e8-bc2f-e9161f3d9f2d.png)
-1. In the app details page, select "Add"
-1. Police Incidents is now added to Teams. You can access the app in Teams from the left pane.
+1. Find "Police Incidents Tab" app in the list.
+1. Find the down arrow. Click on it and select 'Add to a team' option.
+1. Select a target team and click 'Set up a tab'. Click save in a new following dialog.
+1. Police Incidents Tab is now added for team.
+
+## 7. Install Bot app to team
+1. Go to the "More added apps" on the left side of Teams
+1. Find "Police Incidents Bot" app in the list.
+1. Find the down arrow. Click on it and select 'Add to a team' option.
+1. Select a target team and click 'Set up'.
+1. Police Incidents Bot is now added for team. You can access the app in Teams from the left pane.
 
 > Teams Admin can install the app for a group of users using [Teams app setup policises](https://docs.microsoft.com/en-US/microsoftteams/teams-app-setup-policies)
